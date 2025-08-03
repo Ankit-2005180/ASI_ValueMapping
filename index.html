@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AS-i Valve IO Mapping Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+		<img src="TetraPakLogo.svg" alt="Tetrapak" width="80" height="100">
+            <h1>AS-i Valve IO Mapping Generator</h1>
+            <p class="subtitle">Generate Excel-compatible AS-Interface valve IO mapping based on positioning and configuration</p>
+            <p class="subtitle">Author - Raja Rodekar</p>
+        </header>
+
+        <!-- Input Section -->
+        <section class="input-section">
+            <div class="card">
+                <div class="card__header">
+                    <h2>Valve Parameters</h2>
+                </div>
+                <div class="card__body">
+                    <form id="valveForm" class="valve-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="valveTag">Valve Tag</label>
+                                <input type="text" id="valveTag" name="valveTag" class="form-control" placeholder="WET1_LIS01_V0941" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="channel">AS-i Channel</label>
+                                <select id="channel" name="channel" class="form-control" required>
+                                    <option value="">Select Channel</option>
+                                    <option value="1A">1A</option>
+                                    <option value="1B">1B</option>
+                                    <option value="2A">2A</option>
+                                    <option value="2B">2B</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="nodeNumber">AS-i Node Number</label>
+                                <input type="number" id="nodeNumber" name="nodeNumber" class="form-control" min="1" max="31" placeholder="1-31" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="deviceName">Device Name</label>
+                                <input type="text" id="deviceName" name="deviceName" class="form-control" placeholder="WET1_LIS01_FCP01_ASI01" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="areaCode">Area Code</label>
+                                <input type="text" id="areaCode" name="areaCode" class="form-control" placeholder="WET1_LIS01" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="valveNumber">Valve Number</label>
+                                <input type="text" id="valveNumber" name="valveNumber" class="form-control" placeholder="0941" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="valveType">Valve Type</label>
+                                <select id="valveType" name="valveType" class="form-control" required>
+                                    <option value="">Select Type</option>
+                                    <option value="SRC">SRC (Single seat valve)</option>
+                                    <option value="MIXPROOF">MIXPROOF (Mixproof valve)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="button-group">
+                            <button type="submit" class="btn btn--primary">Generate Mapping</button>
+                            <button type="button" id="addToListBtn" class="btn btn--secondary">Add to List</button>
+                            <button type="button" id="clearFormBtn" class="btn btn--outline">Clear Form</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Valve List Section -->
+        <section class="valve-list-section" id="valveListSection" style="display: none;">
+            <div class="card">
+                <div class="card__header">
+                    <h2>Added Valves</h2>
+                    <button id="clearAllBtn" class="btn btn--outline btn--sm">Clear All</button>
+                </div>
+                <div class="card__body">
+                    <div class="table-container">
+                        <table id="valveListTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Valve Tag</th>
+                                    <th>Channel</th>
+                                    <th>Node</th>
+                                    <th>Type</th>
+                                    <th>Area Code</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Generated Mapping Section -->
+        <section class="mapping-section" id="mappingSection" style="display: none;">
+            <div class="card">
+                <div class="card__header">
+                    <h2>Generated IO Mapping</h2>
+                </div>
+                <div class="card__body">
+                    <div class="table-container">
+                        <table id="mappingTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Tag Name</th>
+                                    <th>IO Address</th>
+                                    <th>Description</th>
+                                    <th>Bit Position</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Export Section -->
+        <section class="export-section" id="exportSection" style="display: none;">
+            <div class="card">
+                <div class="card__header">
+                    <h2>Export Options</h2>
+                </div>
+                <div class="card__body">
+                    <div class="button-group">
+                        <button id="exportSingleBtn" class="btn btn--primary">Export Current Mapping to Excel</button>
+                        <button id="exportAllBtn" class="btn btn--secondary">Export All Valves to Excel</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Information Section -->
+        <section class="info-section">
+            <div class="card">
+                <div class="card__header">
+                    <h2>AS-i Protocol Information</h2>
+                </div>
+                <div class="card__body">
+                    <div class="info-grid">
+                        <div class="info-column">
+                            <h3>Tag Definitions</h3>
+                            <ul class="definition-list">
+                                <li><strong>NDZL:</strong> Feedback Close</li>
+                                <li><strong>NDZH:</strong> Feedback Open</li>
+                                <li><strong>XDYH:</strong> Output/Solenoid 1</li>
+                                <li><strong>XDYS:</strong> Output Seat 1/Solenoid 2</li>
+                                <li><strong>XDYI:</strong> Output Seat 2/Solenoid 3</li>
+                            </ul>
+                        </div>
+                        <div class="info-column">
+                            <h3>Channel Mapping</h3>
+                            <ul class="definition-list">
+                                <li><strong>Channel 1A:</strong> Data[0-7] (offset = 0)</li>
+                                <li><strong>Channel 2A:</strong> Data[8-15] (offset = 8)</li>
+                                <li><strong>Channel 1B:</strong> Data[16-23] (offset = 16)</li>
+                                <li><strong>Channel 2B:</strong> Data[24-31] (offset = 24)</li>
+                            </ul>
+                        </div>
+                        <div class="info-column">
+                            <h3>Valve Types</h3>
+                            <ul class="definition-list">
+                                <li><strong>SRC:</strong> Single seat valve - 1 output, 2 inputs</li>
+                                <li><strong>MIXPROOF:</strong> Mixproof valve - 3 outputs, 2 inputs</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
